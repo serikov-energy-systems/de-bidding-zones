@@ -17,7 +17,7 @@ in 2024 mapped to buses, hourly SMARD load, wind and solar, monthly gas, coal an
 |---|---|
 | Network | DC power flow, nodal PTDF; operational limit 70% of the thermal rating as an N-1 proxy |
 | Supply | 2,548 plant groups (bus x technology) with vintage-dependent efficiency and availability; wind and solar distributed by installed capacity per bus |
-| Demand | SMARD load distributed by population around 77 DWD stations, each shared by its ten nearest buses |
+| Demand | SMARD load distributed by population around 156 DWD stations, each shared by its ten nearest buses |
 | Zones | north and south of 51.0 degrees N (sensitivity 50.5 and 51.5): the north holds 45% of the load, 79% of onshore wind and all offshore wind |
 | Flow-based | zonal PTDF with generation shift keys (installed capacity), critical branches with a zone-to-zone PTDF difference of 5% or more, reference flow from the one-zone base case, remaining capacity floored at 70% of the limit (minRAM) |
 | NTC | static, the 10th percentile of the hourly flow-based capacity in each direction |
