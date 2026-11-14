@@ -1,7 +1,7 @@
 """Bidding zone study: one German zone vs a north/south split (flow-based and static NTC), redispatch after each
 market, and a nodal benchmark, on a sample of 2024 hours.
 
-Usage: python scripts/run_study.py [--every 7] [--split 51.0] [--name main]
+Usage: python scripts/run_study.py [--every 6] [--split 51.0] [--name main]
 Outputs: results/<name>/hourly.csv, results/<name>/summary.json
 """
 from __future__ import annotations
@@ -123,7 +123,7 @@ def summary(df, every, split, ntc_ns, ntc_sn, out):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--every", type=int, default=7)
+    ap.add_argument("--every", type=int, default=6)   # not 7: a 7-day step samples one weekday only
     ap.add_argument("--split", type=float, default=51.0)
     ap.add_argument("--name", default="main")
     a = ap.parse_args()

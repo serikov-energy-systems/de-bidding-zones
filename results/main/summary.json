@@ -1,0 +1,52 @@
+{
+ "hours": 1464,
+ "every_nth_day": 6,
+ "split_lat": 51.0,
+ "ntc_north_to_south_mw": 8712.799572651375,
+ "ntc_south_to_north_mw": 9747.777752921731,
+ "model_vs_smard_price_corr": 0.768985945514232,
+ "model_mean_price": 93.03363635579639,
+ "smard_mean_price": 78.57368169398907,
+ "one": {
+  "redispatch_up_twh": 31.001612435494252,
+  "redispatch_curtail_twh": 3.589161224644329,
+  "redispatch_cost_meur": 898.6237232234623,
+  "market_cost_meur": 20042.536643311327,
+  "resource_cost_meur": 20725.81069305613,
+  "hours_with_overload_left": 35,
+  "load_weighted_price": 93.56434174933975
+ },
+ "fb": {
+  "redispatch_up_twh": 28.350119487254297,
+  "redispatch_curtail_twh": 3.4557093060242265,
+  "redispatch_cost_meur": 770.6729092830536,
+  "market_cost_meur": 20165.865346804498,
+  "resource_cost_meur": 20729.195697726092,
+  "hours_with_overload_left": 35,
+  "mean_price_north": 89.90477684011078,
+  "mean_price_south": 96.1803587962617,
+  "load_weighted_north": 90.08079670042262,
+  "load_weighted_south": 97.07267148414708,
+  "share_hours_spread_gt_1": 0.45081967213114754,
+  "mean_spread": 6.275581956150914,
+  "congestion_rent_meur": 611.6444987411863,
+  "share_of_gap_to_nodal_closed": -0.4685128379559385
+ },
+ "ntc": {
+  "redispatch_up_twh": 31.534447186552686,
+  "redispatch_curtail_twh": 3.110719164238071,
+  "redispatch_cost_meur": 563.9452160017629,
+  "market_cost_meur": 20377.498694325277,
+  "resource_cost_meur": 20754.800760472757,
+  "hours_with_overload_left": 35,
+  "mean_price_north": 86.57625982198167,
+  "mean_price_south": 99.37684326198115,
+  "load_weighted_north": 86.64744349447965,
+  "load_weighted_south": 100.2733263413477,
+  "share_hours_spread_gt_1": 0.6789617486338798,
+  "mean_spread": 12.80058343999949,
+  "congestion_rent_meur": 979.6700150594878,
+  "share_of_gap_to_nodal_closed": -4.012466770997969
+ },
+ "nodal_cost_meur": 20718.5856943032
+}
