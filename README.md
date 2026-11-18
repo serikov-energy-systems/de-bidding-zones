@@ -1,6 +1,6 @@
 # Two German bidding zones? Market coupling, redispatch and a nodal benchmark on the open transmission grid
 
-[![tests](https://github.com/michaelserikov/de-bidding-zones/actions/workflows/tests.yml/badge.svg)](https://github.com/michaelserikov/de-bidding-zones/actions/workflows/tests.yml)
+[![tests](https://github.com/serikov-energy-systems/de-bidding-zones/actions/workflows/tests.yml/badge.svg)](https://github.com/serikov-energy-systems/de-bidding-zones/actions/workflows/tests.yml)
 
 What changes if Germany is split into a northern and a southern bidding zone? The study clears the 2024 day-ahead
 market in three configurations (one zone; two zones with flow-based capacity calculation; two zones with a static
