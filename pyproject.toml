@@ -1,9 +1,9 @@
 [project]
 name = "bzones"
-version = "0.1.0"
+version = "0.2.0"
 description = "German bidding zone study: one zone vs a north/south split (flow-based and NTC), cost-based redispatch and a nodal benchmark on the OpenStreetMap transmission grid"
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.26", "pandas>=2.2", "scipy>=1.13", "matplotlib>=3.8"]
+dependencies = ["numpy>=1.26", "pandas>=2.2", "scipy>=1.13", "matplotlib>=3.8", "duckdb>=1.0", "pyarrow>=15"]
 
 [project.optional-dependencies]
 test = ["pytest>=8"]

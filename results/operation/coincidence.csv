@@ -1,0 +1,7 @@
+system,definition,p_conditional,p_unconditional,ratio,ratio_lo,ratio_hi,inertia_limit_gws,ramp_limit_mw
+2024,"own 5% lowest inertia, own 5% largest 4 h rises",0.2351,0.05,4.7015,4.4508,4.9722,,
+2024,2024 limits,0.0837,0.01,8.3687,7.7389,8.9857,29.1612,31807.6577
+2030_base,"own 5% lowest inertia, own 5% largest 4 h rises",0.1471,0.05,2.9412,2.7859,3.0937,,
+2030_base,2024 limits,0.1413,0.1007,1.4032,1.3595,1.4437,29.1612,31807.6577
+2030_high_demand,"own 5% lowest inertia, own 5% largest 4 h rises",0.1872,0.05,3.7435,3.5167,3.9813,,
+2030_high_demand,2024 limits,0.1711,0.1007,1.6986,1.6337,1.7677,29.1612,31807.6577

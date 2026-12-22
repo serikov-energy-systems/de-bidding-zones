@@ -1,0 +1,4 @@
+system,hours_per_year_below_2024_inertia_limit,hours_per_year_above_2024_ramp_limit,both_per_year,surplus_hours_per_year,kinetic_median,kinetic_min,inverter_share_mean,ramp4_q99_mw,ramp1_q99_mw,unserved_island_h,top_ramp_hour_utc,top_ramp_share_sep_mar
+2024,453.943,87.686,38.0,277.143,188.111,26.835,0.435,31807.658,9935.499,40.2,17,0.147
+2030_base,2522.286,883.0,356.486,3440.829,48.998,27.034,0.681,63183.268,19121.274,216.257,17,0.148
+2030_high_demand,1789.486,883.0,306.171,2441.143,121.772,27.034,0.633,63183.268,19121.274,834.2,17,0.148

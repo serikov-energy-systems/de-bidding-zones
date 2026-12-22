@@ -1,0 +1,8 @@
+{
+ "row count per system": true,
+ "no duplicate hour": true,
+ "35 weather years": true,
+ "2024 load equals the source file": true,
+ "residual identity": true,
+ "lines refer to known buses": true
+}

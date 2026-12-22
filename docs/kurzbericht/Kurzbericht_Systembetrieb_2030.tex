@@ -1,0 +1,43 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[ngerman]{babel}
+\usepackage[sfdefault,lining]{carlito}\usepackage{microtype,graphicx,booktabs,xcolor}
+\usepackage[hidelinks,pdfauthor={Mikhail Serikov},pdftitle={Kurzbericht: Schwierige Stunden im Systembetrieb 2030}]{hyperref}
+\usepackage[left=2.2cm,right=2.2cm,top=1.8cm,bottom=1.8cm]{geometry}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.17cm}
+\definecolor{h}{HTML}{17365D}\newcommand{\s}[1]{\par\vspace{0.15cm}{\bfseries\color{h}#1}\par\nopagebreak}
+\begin{document}
+{\Large\bfseries\color{h}Welche Stunden werden 2030 schwierig für den Systembetrieb?}\par
+{\small Mikhail Serikov, Dezember 2026. Eigenständige Studie mit offenen Daten, keine Analyse eines Netzbetreibers.}
+
+\s{Frage}
+Mit 115 GW Wind an Land, 30 GW auf See und 215 GW Photovoltaik (EEG 2023, WindSeeG) ändert sich, was der Systembetrieb ausgleichen muss. Untersucht wird, wie stark und wie schnell sich die Residuallast 2030 ändert, wie viel kinetische Energie synchroner Maschinen dabei am Netz ist und ob beides zusammen auftritt.
+
+\s{Vorgehen}
+Das Stromsystem von 2024 und zwei Systeme für 2030 durchlaufen das stündliche Wetter der 35 Jahre 1991 bis 2025 (ERA5, 306.816 Stunden je System). Last, Wind und Solar stammen aus Modellen, die an SMARD-Daten angepasst sind. Eine feste Einsatzreihenfolge (Biomasse und Wasser, Braunkohle, Steinkohle, Gas) bestimmt, welche Synchronmaschinen laufen. Extreme Änderungen werden mit einer verallgemeinerten Pareto-Verteilung beschrieben (Schwelle: 99,9-\%-Quantil, unabhängige Ereignisse), die Intervalle folgen aus 1.000 Bootstrap-Ziehungen ganzer Wetterjahre. Alle Stunden, Knoten und Leitungen liegen in einer DuckDB-Datenbank mit sechs automatischen Datenprüfungen.
+
+\s{Prüfung am Jahr 2024}
+Die modellierte Residuallast korreliert mit der beobachteten mit 0,97 (mittlerer Fehler 2,6 GW), ihre Änderung über vier Stunden mit 0,96. Das 99-\%-Quantil dieser Änderung beträgt im Modell 28,9 GW, in den Daten 29,5 GW. Im Jahr 2025 unterschätzt das Modell es stärker (34,8 gegen 35,9 GW).
+
+\begin{center}\includegraphics[width=\textwidth]{../../figures/operation_2030.png}\end{center}
+
+\s{Ergebnis 1: Die abendlichen Anstiege verdoppeln sich}
+Ein Anstieg der Residuallast um 43 GW in vier Stunden kommt mit den Kapazitäten von 2024 etwa einmal im Jahr vor, 2030 sind es 85 GW (95-\%-Intervall 84 bis 86). Der 20-jährliche Wert steigt von 51 (48 bis 54) auf 100 GW (94 bis 107). Die Grenze, die 2024 in 88 Stunden pro Jahr überschritten wird, wird 2030 in 883 Stunden überschritten. Die größten Anstiege enden am häufigsten um 17 Uhr UTC; 85\,\% davon liegen zwischen April und August. Sie sind also vor allem ein Problem der Sonnenmonate und nicht des Winters.
+
+\s{Ergebnis 2: In mehr als einem Viertel des Jahres laufen kaum noch fossile Synchronmaschinen}
+Der Median der kinetischen Energie fällt von 188 auf 49 GWs. Unter 29 GWs, also praktisch ohne fossile Kraftwerke am Netz, liegt das System 2024 in 454 und 2030 in 2.522 Stunden pro Jahr. Mit 100 TWh mehr gleichmäßig verteiltem Verbrauch sind es 1.789 Stunden. Der Verbrauchszuwachs ist damit eine der wichtigsten unsicheren Größen.
+
+\s{Ergebnis 3: Beides trifft öfter zusammen als bei Unabhängigkeit}
+In den 5\,\% der Stunden mit der geringsten kinetischen Energie folgt 2030 in 14,7\,\% der Fälle einer der 5\,\% größten Anstiege der nächsten vier Stunden. Bei Unabhängigkeit wären es 5\,\%; das Verhältnis beträgt 2,9 (2,8 bis 3,1). Gemessen an den Grenzen von 2024 tritt die Kombination 2030 in 356 statt 38 Stunden pro Jahr auf. Der Grund ist einfach: Am sonnigen Nachmittag ist die Residuallast niedrig, und danach fällt die Solareinspeisung überall fast gleichzeitig ab.
+
+\s{Was daraus folgt}
+\begin{itemize}\setlength\itemsep{0pt}
+\item Regelbare Leistung und Speicher sollten an der Änderung über vier Stunden bemessen werden und nicht nur an der Spitzenlast im Winter.
+\item Momentanreserve aus netzbildenden Umrichtern oder rotierenden Phasenschiebern wird vor allem in den Stunden vor dem Abendanstieg gebraucht.
+\item Ein einzelnes Wetterjahr reicht für diese Aussagen nicht: Die Jahresmaxima des Vierstundenanstiegs streuen 2030 je nach Wetterjahr um mehr als 10 GW.
+\end{itemize}
+
+\s{Grenzen}
+Deutschland ist hier eine Insel ohne Handel, Speicher und flexible Last; in der Realität dämpfen sie die Anstiege. Berechnet wird die gespeicherte Energie und nicht die Frequenz, die vom gesamten Synchrongebiet abhängt. Pumpspeicher sind nicht enthalten. Trägheitskonstanten (3 bis 5 s), mittlere Auslastung der Maschinen (70\,\%), 3 Mio. zusätzliche Wärmepumpen und der Mehrverbrauch sind Annahmen. Kohlekapazitäten 2030 folgen § 4 KVBG. Der Netzteil (Leitungsauslastung und Redispatch 2030) ist nicht Teil dieses Berichts.
+
+{\small Code, Daten und Tabellen: \url{https://github.com/serikov-energy-systems/de-bidding-zones}}
+\end{document}

@@ -84,7 +84,40 @@ its volume, because the zonal market now creates flows the grid inside the zones
 
 ![Grid and zones](figures/grid_zones.png)
 
-## Limitations
+## v0.2: which hours of 2030 are hard to operate?
+
+Two-page report in German: [`docs/kurzbericht`](docs/kurzbericht/Kurzbericht_Systembetrieb_2030.pdf). The 2024 system and two
+2030 systems (115 GW onshore, 30 GW offshore, 215 GW solar DC, coal on the KVBG path, 3 million more heat pumps, with and without
+100 TWh of extra flat demand, both assumed) run through the hourly weather of 1991-2025. A fixed merit order decides which
+synchronous machines are on line and how much kinetic energy they store.
+
+| | 2024 | 2030 | 2030, high demand |
+|---|---|---|---|
+| 4 h rise of residual load, 1-year level (GW, 95% interval) | 43 (43 to 44) | 85 (84 to 86) | same |
+| 4 h rise, 20-year level (GW) | 51 (48 to 54) | 100 (94 to 107) | same |
+| hours per year above the 2024 99% quantile of 4 h rises | 88 | 883 | 883 |
+| kinetic energy, median (GWs) | 188 | 49 | 122 |
+| hours per year below the 2024 5% quantile of kinetic energy (29 GWs) | 454 | 2,522 | 1,789 |
+| both within the next 4 h, hours per year | 38 | 356 | 306 |
+| own 5% lowest inertia followed by own 5% largest rise, against independence | 4.7 (4.5 to 5.0) | 2.9 (2.8 to 3.1) | 3.7 (3.5 to 4.0) |
+
+Validation against SMARD (`results/operation/validation.csv`): residual load correlation 0.97 in 2024 and 2025, mean absolute error
+2.6 and 2.8 GW; 4 h change correlation 0.96, 99% quantile 28.9 GW modelled and 29.5 GW observed in 2024 (34.8 and 35.9 GW in 2025,
+so large rises are slightly underestimated). Part of 2024 and 2025 was used to fit the weather-to-power and load models.
+
+**Threshold.** With the first threshold (99.5% quantile) the fitted distribution ended below the largest value in the data. Four
+thresholds and two estimators were compared with the 35 annual maxima (`threshold_check.csv`); the 99.9% quantile reproduces them.
+
+**Limits.** Island without trade, storage and flexible demand, all of which dampen the rises; pumped storage not counted as inertia.
+Stored energy only, never frequency or dynamic stability. Inertia constants of 3 to 5 s, a 70% loading of machines on line, constant
+biomass output and the added demand are assumed. Line loading and redispatch in 2030 are not calculated.
+
+```
+python scripts/run_operation.py     # about 15 s; writes results/operation and a DuckDB database (not stored in git)
+python scripts/plot_operation.py
+```
+
+## Limitations (v0.1)
 
 Island model (no imports, exports or neighbouring flows, which matter a great deal for German flow-based
 coupling); no unit commitment, ramping, storage or demand response; wind and solar distributed by capacity with
@@ -107,6 +140,9 @@ python scripts/plot_results.py
 
 | Data | Source | Licence |
 |---|---|---|
+| 35 weather years, hourly (v0.2) | ERA5 through the load and weather-to-power models of [de-power-adequacy](https://github.com/serikov-energy-systems/de-power-adequacy) | Copernicus, CC BY 4.0 |
+| Installed capacity (v0.2) | Energy-Charts, Fraunhofer ISE | CC BY 4.0 |
+| Inertia constants (v0.2) | chosen inside the ranges of the ERCOT inertia primer (2018) | assumed |
 | Transmission grid | Prebuilt Electricity Network for PyPSA-Eur based on OpenStreetMap Data, v0.7 (Xiong et al.), Zenodo 18619025 | ODbL |
 | Power plants | powerplantmatching (PyPSA) | open licences of its sources |
 | Hourly load, wind, solar and day-ahead price 2024 | Bundesnetzagentur, SMARD | CC BY 4.0 |
