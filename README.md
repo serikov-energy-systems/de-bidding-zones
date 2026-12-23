@@ -110,11 +110,55 @@ thresholds and two estimators were compared with the 35 annual maxima (`threshol
 
 **Limits.** Island without trade, storage and flexible demand, all of which dampen the rises; pumped storage not counted as inertia.
 Stored energy only, never frequency or dynamic stability. Inertia constants of 3 to 5 s, a 70% loading of machines on line, constant
-biomass output and the added demand are assumed. Line loading and redispatch in 2030 are not calculated.
+biomass output and the added demand are assumed. Line loading and redispatch follow in v0.3.
 
 ```
 python scripts/run_operation.py     # about 15 s; writes results/operation and a DuckDB database (not stored in git)
 python scripts/plot_operation.py
+```
+
+## v0.3: line loading and redispatch in 2024 and 2030
+
+200 hours were drawn from the weather and demand of 2024 in 20 strata (wind output by residual demand), not only the hard ones, and
+scaled to the year; intervals come from drawing hours again inside the strata. Each hour runs through the one-zone market, the DC power
+flow on 780 buses and the redispatch LP. The 2030 systems are those of v0.2 with every site scaled by the same factor. The last two
+columns of 2030 add five HVDC links of 2 GW each (assumed to be in operation, places approximate; `src/bzones/lines.py`).
+
+| | 2024 | 2030 | 2030 with HVDC | 2030, high demand | the same with HVDC |
+|---|---|---|---|---|---|
+| Redispatch, up plus down, TWh (95% interval) | 67 (63 to 71) | 102 (96 to 107) | 71 (66 to 76) | 131 (126 to 137) | 83 (78 to 88) |
+| of it renewables curtailed, TWh | 3 | 44 | 33 | 50 | 36 |
+| Cost in the model, bn EUR | 1.0 | 5.9 | 3.8 | 8.0 | 4.9 |
+| Lines above the limit in more than 10% of the hours before redispatch, of 1,019 | 52 | 159 | same | 200 | same |
+| of these in the eastern control area, of 184 | 4 | 10 | same | 11 | same |
+| Sampled hours with an overload that redispatch cannot remove, of 200 | 6 | 5 | 5 | 40 | 40 |
+
+![Lines](figures/v03_lines.png)
+
+- **The level is too high.** For 2024 the Bundesnetzagentur reports 30.3 TWh (provisional, reductions plus increases, with grid reserve
+  and countertrading); the model gives 2.2 times as much. The main study with 1,464 hours gives 62 TWh in the same count, so the sample is
+  not the reason. Likely reasons, not tested one by one: no trade with neighbours, one national profile for wind and sun, a fixed 70% limit
+  instead of an outage calculation, no switching or phase shifters. The comparison between cases is the result, not the level.
+- **From 2024 to 2030** the volume grows by about half. Curtailed wind and sun account for all of the growth, while plants are turned down
+  less than in 2024. Overloads concentrate on the lines from the North Sea coast to the Ruhr area. The eastern control area (grey in the map)
+  has few critical lines: a pair of 380 kV lines of 78 km is above the limit in about a third of the hours in both years, and a short 220 kV
+  line in about two thirds.
+- **Five links** reduce the volume by 30% and the cost by 36% (with high demand by 36% and 39%). They are steered at no cost by the same LP, which is
+  the best case.
+
+**Fast screening against the full calculation** (`results/lines/screening.csv`). A merit order without a solver plus the PTDF matrix finds 99% of the
+overloads of 2024 and 95% of 2030 (false alarms 0.4% and 11%) in 0.03 s per hour instead of 0.9 and 2.0 s. A linear regression of each line flow
+on national load, wind and sun, fitted on 1,000 other hours, finds 78% and 89% (false alarms 14% and 15%) in below 1 ms. Both also give a rough
+redispatch volume from the sum of overloads: the mean error on hours not used in the fit is 31% and 46% of the mean volume in 2024 and 22% and
+24% in 2030. The fast methods are fit to choose hours for the full calculation, not to replace it.
+
+Checks: the balance of every bus closes to 1e-8 MW in all 1,000 runs. Limits: capacity of 2030 grows where it stands today; coal is reduced
+everywhere by the same share; renewables that the market already curtailed (80 TWh in 2030, an island without storage and trade) are not called back in
+redispatch, which raises its cost. 2030 uses the weather of 2024 only.
+
+```
+python scripts/run_lines.py 4       # about 10 minutes
+python scripts/plot_lines.py
 ```
 
 ## Limitations (v0.1)

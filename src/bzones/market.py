@@ -89,47 +89,53 @@ def fb_bounds(Pz: np.ndarray, fref: np.ndarray, limit: np.ndarray, min_ram: floa
 
 
 def redispatch(h: Hour, P: np.ndarray, limit: np.ndarray, p0: np.ndarray, cur0: np.ndarray, uns0: np.ndarray,
-               res_comp: float, max_iter: int = 8) -> dict:
+               res_comp: float, max_iter: int = 8, links: tuple[np.ndarray, np.ndarray] | None = None) -> dict:
     """Cost-based redispatch: change the market schedule at least cost so that no branch exceeds its limit.
-    Up-regulation is paid at marginal cost, down-regulation saves it, extra renewable curtailment costs res_comp."""
+    Up-regulation is paid at marginal cost, down-regulation saves it, extra renewable curtailment costs res_comp.
+    links: bus x link matrix and capacities of controllable HVDC links, free of cost, from zero to full power in both directions."""
     G, B = len(h.cap), len(h.demand)
     A = bus_matrix(h.gbus, B)
     inj0 = injection(h, p0, cur0, uns0)
     f0 = P @ inj0
     monitored = np.where(np.abs(f0) > 0.95 * limit)[0]
     res_left = h.res - cur0
-    c = np.r_[h.cost, -h.cost, np.full(B, res_comp)]
-    bounds = [(0, u) for u in h.cap - p0] + [(0, d) for d in p0] + [(0, r) for r in res_left]
-    A_eq = sp.csr_matrix(np.r_[np.ones(G), -np.ones(G), -np.ones(B)][None, :])
+    L, lcap = links if links is not None else (np.zeros((B, 0)), np.zeros(0))
+    K = len(lcap)
+    n = 2 * G + B
+    c = np.r_[h.cost, -h.cost, np.full(B, res_comp), np.zeros(K)]
+    bounds = [(0, u) for u in h.cap - p0] + [(0, d) for d in p0] + [(0, r) for r in res_left] + [(-u, u) for u in lcap]
+    A_eq = sp.csr_matrix(np.r_[np.ones(G), -np.ones(G), -np.ones(B), np.zeros(K)][None, :])
     sol = None
     for _ in range(max_iter):
         M = monitored
         nM = len(M)
         if nM == 0:
-            sol = np.zeros(2 * G + B)
+            sol = np.zeros(n + K)
             break
         PM = P[M]
         PA = (A.T @ PM.T).T                     # nM x G: flow change per MW of each group
-        blk = np.hstack([PA, -PA, -PM])         # flow change per variable
+        blk = np.hstack([PA, -PA, -PM, PM @ L])         # flow change per variable
         A_ub = np.vstack([np.hstack([blk, -np.eye(nM)]), np.hstack([-blk, -np.eye(nM)])])
         b_ub = np.r_[limit[M] - f0[M], limit[M] + f0[M]]
         cc = np.r_[c, np.full(nM, OVERLOAD_PEN)]
         r = _lp(cc, A_ub=A_ub, b_ub=b_ub, A_eq=sp.hstack([A_eq, sp.csr_matrix((1, nM))]), b_eq=[0.0],
                 bounds=bounds + [(0, None)] * nM)
-        sol = r.x[:2 * G + B]
-        f = f0 + P @ (A @ (sol[:G] - sol[G:2 * G]) - np.r_[sol[2 * G:]])
+        sol = r.x[:n + K]
+        f = f0 + P @ (A @ (sol[:G] - sol[G:2 * G]) - sol[2 * G:n] + L @ sol[n:])
         viol = np.where(np.abs(f) > limit * 1.0005)[0]
         new = np.setdiff1d(viol, M)
         if len(new) == 0:
             break
         monitored = np.union1d(M, new)
-    up, dn, curr = sol[:G], sol[G:2 * G], sol[2 * G:]
-    f = f0 + P @ (A @ (up - dn) - curr)
+    up, dn, curr, hvdc = sol[:G], sol[G:2 * G], sol[2 * G:n], sol[n:]
+    change = A @ (up - dn) - curr + L @ hvdc
+    f = f0 + P @ change
     over = np.maximum(np.abs(f) - limit, 0)
     return {"up_mwh": float(up.sum()), "down_mwh": float(dn.sum()), "curtail_mwh": float(curr.sum()),
             "cost": float(h.cost @ up - h.cost @ dn + res_comp * curr.sum()),
             "overload_left_mw": float(over.sum()), "lines_overloaded_before": int((np.abs(f0) > limit).sum()),
-            "lines_monitored": int(len(monitored)), "flow_after": f, "flow_before": f0}
+            "lines_monitored": int(len(monitored)), "flow_after": f, "flow_before": f0, "hvdc_mw": hvdc,
+            "injection_after": inj0 + change}
 
 
 def nodal(h: Hour, P: np.ndarray, limit: np.ndarray, start_lines: np.ndarray, max_iter: int = 10) -> dict:

@@ -1,0 +1,11 @@
+{
+ "model_2024_twh": 67.245865331,
+ "low": 63.404905596,
+ "high": 71.046701865,
+ "study_1464_hours_twh": 62.003224871,
+ "official_twh": 30.304,
+ "model_by_official": 2.219042547,
+ "lines": 1019.0,
+ "lines_50hertz": 184.0,
+ "largest_balance_error_mw": 1e-09
+}
